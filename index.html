@@ -414,7 +414,7 @@ body.paused *,body.paused::after{animation-play-state:paused!important}
 
 <script>
 /* bumped by scripts/release.sh; must match version.json on release */
-const APP_VERSION='2026.11.19-0434';
+const APP_VERSION='2026.12.01-1428';
 
 // ───────── 小工具 ─────────
 const $=s=>document.querySelector(s);
@@ -1128,7 +1128,7 @@ function renderToday(){
   v.querySelectorAll('[data-late]').forEach(b=>b.onclick=()=>lateShoot(b.dataset.late));
   v.querySelector('#badBtn')?.addEventListener('click',useBad);
   v.querySelector('#badUndo')?.addEventListener('click',undoBad);
-  v.querySelector('#wakeBtn')?.addEventListener('click',()=>{const {d,rec}=loadToday(Date.now());const r=rec||Object.assign(newDay(d),{date:d,final:true,status:'miss'});r.wakeAt=Date.now();putDay(d,r);toast('記下來了：'+hm(r.wakeAt)+' 起床');renderToday()});
+  v.querySelector('#wakeBtn')?.addEventListener('click',()=>{const {d,rec}=loadToday(Date.now());const r=rec||Object.assign(newDay(d),{date:d,final:true,status:'miss'});const tv=v.querySelector('#wakeT')?.value;let at=Date.now();if(tv){const [hh,mm]=tv.split(':').map(Number),b=parseYmd(d);b.setHours(hh,mm,0,0);at=b.getTime()}r.wakeAt=at;putDay(d,r);toast('記下來了：'+hm(r.wakeAt)+' 起床');renderToday()});
   v.querySelector('#weekShare')?.addEventListener('click',()=>shareWeek(d));
   v.querySelector('#dayShare')?.addEventListener('click',()=>shareDay(d));
   setupCarousel(v);
@@ -1369,7 +1369,7 @@ function finalBlock(rec){
   const main=rec.fish.filter(f=>!f.gold).length,gb=rec.fish.length-main;
   const head=rec.status==='caught'?(main>1?`釣起來了！雙餌 ×${main}`:'釣起來了！')+(gb?'＋金竿':''):rec.status==='splash'?'準時起床，魚脫鉤了':rec.late?.doneAt?'魚跑了，但你做完了':'今天魚跑了';
   const extra=rec.status==='miss'&&!rec.fish.length?lateBlock(rec):'';
-  const wake=rec.status==='miss'&&!rec.wakeAt&&!rec.late?'<button class="btn" id="wakeBtn" style="margin-top:10px">記錄起床時間（現在）</button>':'';
+  const wake=rec.status==='miss'&&!rec.wakeAt&&!rec.late?`<div class="tplrow" style="margin-top:10px"><div class="t">幾點起床的？<div class="dim">預設是現在，可以改成實際起床的時間</div></div><input type="time" id="wakeT" value="${hm(Date.now())}" aria-label="起床時間" style="width:110px;min-height:40px;background:var(--panel2);border:2px solid var(--line2);color:var(--text);font-size:15px"></div><button class="btn" id="wakeBtn" style="margin-top:8px">記錄起床時間</button>`:'';
   return `<h2 style="text-align:center;color:var(--accent);font-weight:700;font-size:15px">${head}</h2>${cardsHTML(rec)}${extra}${wake}
   <button class="btn primary" id="dayShare" style="margin-top:14px">分享到 IG 限動（摯友）</button>
   ${rec.status!=='caught'?'<p class="dim" style="text-align:center">空水面也發：週日的週漁獲卡會留下這一格。唯一的規則是不要連續兩天。</p>':''}`;
